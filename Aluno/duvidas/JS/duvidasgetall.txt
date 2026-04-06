@@ -1,0 +1,79 @@
+// =============================================
+//  EstudeX | duvidas.js
+//  TESTE: GET ALL sem autenticação
+// =============================================
+
+const API_BASE_URL = 'http://localhost:8080';
+
+async function carregarDuvidas() {
+    const listContainer = document.querySelector('.doubt-list');
+
+    listContainer.innerHTML = `
+        <div class="loading-state">
+            <i class="fas fa-spinner fa-spin"></i>
+            <span>Carregando dúvidas...</span>
+        </div>`;
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/duvidas`);
+
+        if (!response.ok) throw new Error(`Erro HTTP ${response.status}`);
+
+        const duvidas = await response.json();
+
+        console.log('✅ Dúvidas recebidas da API:', duvidas); // confira no console do navegador
+
+        listContainer.innerHTML = '';
+
+        if (duvidas.length === 0) {
+            listContainer.innerHTML = `<p style="color: var(--primary-color)">Nenhuma dúvida encontrada no banco.</p>`;
+            return;
+        }
+
+        duvidas.forEach(duvida => {
+            const card = document.createElement('div');
+            card.classList.add('doubt-item');
+
+            card.innerHTML = `
+                <div class="doubt-info">
+                    <i class="fas fa-question-circle doubt-icon"></i>
+                    <span class="doubt-title-text">${duvida.titulo ?? duvida.Titulo ?? '—'}</span>
+                </div>
+                <div class="doubt-actions">
+                    <span class="doubt-status">${duvida.statusDuvida ?? duvida.StatusDuvida ?? '—'}</span>
+                </div>`;
+
+            listContainer.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error('❌ Erro ao buscar dúvidas:', error);
+        listContainer.innerHTML = `
+            <div class="error-state">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Falha na conexão com a API. Verifique se o Spring Boot está rodando.</span>
+            </div>`;
+    }
+}
+
+// =============================================
+//  INICIALIZAÇÃO
+// =============================================
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    // Sidebar toggle
+    const sidebar    = document.querySelector('.sidebar');
+    const menuToggle = document.getElementById('menu-toggle');
+
+    if (menuToggle && sidebar) {
+        menuToggle.addEventListener('click', () => {
+            window.innerWidth <= 768
+                ? sidebar.classList.toggle('active')
+                : sidebar.classList.toggle('collapsed');
+        });
+    }
+
+    // Dispara o GET imediatamente
+    carregarDuvidas();
+});
